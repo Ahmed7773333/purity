@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_launch/flutter_launch.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:purity/core/helper/functions/show_snackbar.dart';
 import 'package:purity/core/utilities/app_themes.dart';
 
 class WhatsAppItem extends StatelessWidget {
   final String phone;
   const WhatsAppItem({
-    Key? key,
+    super.key,
     required this.phone,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -16,25 +16,13 @@ class WhatsAppItem extends StatelessWidget {
       children: [
         InkWell(
           onTap: () async {
-            //copyText(context, phone);
-            // Uri uri = Uri.parse(phone);
-            // await canLaunchUrl(uri).then(
-            //   (value) async{
-            //     if (value == true) {
-            //       await  launchUrl(uri);
-            //     }
-            //   },
-            // );
-
-            ////////
-            bool whatsapp = await FlutterLaunch.hasApp(name: "whatsapp");
-
-            if (whatsapp) {
-              await FlutterLaunch.launchWhatsapp(
-                  phone: phone, message: "مرحباً");
+            final Uri whatsappUrl = Uri.parse("https://wa.me/$phone?text=${Uri.encodeComponent("مرحباً")}");
+            
+            if (await canLaunchUrl(whatsappUrl)) {
+              await launchUrl(whatsappUrl, mode: LaunchMode.externalApplication);
             } else {
               // ignore: use_build_context_synchronously
-              showSnackbar(context, 'يرجى تثبيت الواتس آب', false);
+              showSnackbar(context, 'يرجى تثبيت الواتس آب أو التأكد من توفر تطبيق يدعم الروابط', false);
             }
           },
           child: Padding(

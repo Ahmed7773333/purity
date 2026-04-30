@@ -12,13 +12,14 @@ import 'package:purity/injections_init.dart' as injections;
 class SingleOrderDetailsPage extends StatelessWidget {
   final int orderId;
   const SingleOrderDetailsPage({Key? key, required this.orderId})
-      : super(key: key);
+    : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => injections.inj<GetOrderDetailsBloc>()
-        ..add(GetOrderDetailsEventStart(orderId: orderId)),
+      create: (context) =>
+          injections.inj<GetOrderDetailsBloc>()
+            ..add(GetOrderDetailsEventStart(orderId: orderId)),
       child: Scaffold(
         // backgroundColor: AppColors.backgroungColor_2,
         body: CustomScrollView(
@@ -26,10 +27,10 @@ class SingleOrderDetailsPage extends StatelessWidget {
             const SliverAppBar(
               iconTheme: IconThemeData(color: AppColors.backgroungColor_2),
               pinned: true,
-              title: Text('تفاصيل الطلب',
-                  style: TextStyle(
-                      color: AppColors
-                          .backgroungColor_2)), // Arabic for 'Order Details'
+              title: Text(
+                'تفاصيل الطلب',
+                style: TextStyle(color: AppColors.backgroungColor_2),
+              ), // Arabic for 'Order Details'
               backgroundColor: AppColors.primaryColor,
               // Back button is automatic
             ),
@@ -78,7 +79,7 @@ class SingleOrderDetailsPage extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  'طلب #${order.id ?? order.id}',
+                  'طلب #${order.orderNum ?? order.id}',
                   style: AppThemes.textStyle_25.copyWith(
                     color: AppColors.primaryColor,
                     fontWeight: FontWeight.bold,
@@ -86,8 +87,10 @@ class SingleOrderDetailsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primaryColor.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(20),
@@ -106,9 +109,12 @@ class SingleOrderDetailsPage extends StatelessWidget {
                   children: [
                     Column(
                       children: [
-                        Text('تاريخ الطلب',
-                            style: AppThemes.textStyle_1(12)
-                                .copyWith(color: AppColors.descFontColor)),
+                        Text(
+                          'تاريخ الطلب',
+                          style: AppThemes.textStyle_1(
+                            12,
+                          ).copyWith(color: AppColors.descFontColor),
+                        ),
                         Text(
                           order.createdAt?.split(' ')[0] ?? '',
                           style: AppThemes.textStyle_1(14).copyWith(
@@ -121,9 +127,12 @@ class SingleOrderDetailsPage extends StatelessWidget {
                     if (order.arriveTime != null)
                       Column(
                         children: [
-                          Text('وقت الوصول',
-                              style: AppThemes.textStyle_1(12)
-                                  .copyWith(color: AppColors.descFontColor)),
+                          Text(
+                            'وقت الوصول',
+                            style: AppThemes.textStyle_1(
+                              12,
+                            ).copyWith(color: AppColors.descFontColor),
+                          ),
                           Text(
                             order.arriveTime!,
                             style: AppThemes.textStyle_1(14).copyWith(
@@ -160,22 +169,25 @@ class SingleOrderDetailsPage extends StatelessWidget {
                     children: [
                       if ((order.oilQuantity ?? 0) > 0)
                         _buildRecyclingItem(
-                            'assets/images/oil-3.png',
-                            'زيت',
-                            '${order.oilQuantity} لتر',
-                            '${((order.oilQuantity ?? 0) * LocalData.data.oilPrice).toPrecision(2)} ج.م'),
+                          'assets/images/oil-3.png',
+                          'زيت',
+                          '${order.oilQuantity} لتر',
+                          '${((order.oilQuantity ?? 0) * LocalData.data.oilPrice).toPrecision(2)} ج.م',
+                        ),
                       if ((order.canQun ?? 0) > 0)
                         _buildRecyclingItem(
-                            'assets/images/can.png',
-                            'كانز',
-                            '${order.canQun} قطعة',
-                            '${((order.canQun ?? 0) * LocalData.data.canPrice).toPrecision(2)} ج.م'),
+                          'assets/images/can.png',
+                          'كانز',
+                          '${order.canQun} قطعة',
+                          '${((order.canQun ?? 0) * LocalData.data.canPrice).toPrecision(2)} ج.م',
+                        ),
                       if ((order.plasticQun ?? 0) > 0)
                         _buildRecyclingItem(
-                            'assets/images/plastic.png',
-                            'بلاستيك',
-                            '${order.plasticQun} قطعة',
-                            '${((order.plasticQun ?? 0) * LocalData.data.plasticPrice).toPrecision(2)} ج.م'),
+                          'assets/images/plastic.png',
+                          'بلاستيك',
+                          '${order.plasticQun} قطعة',
+                          '${((order.plasticQun ?? 0) * LocalData.data.plasticPrice).toPrecision(2)} ج.م',
+                        ),
                     ],
                   ),
                 ),
@@ -213,26 +225,30 @@ class SingleOrderDetailsPage extends StatelessWidget {
           // Products Section
           if (order.products != null && order.products!.isNotEmpty) ...[
             _buildSectionTitle('المنتجات'),
-            ...order.products!.map((p) => _buildProductItem(
-                  name: p.name ?? '',
-                  qty: p.quantity ?? 0,
-                  price: p.price ?? 0,
-                  image: p.image,
-                )),
+            ...order.products!.map(
+              (p) => _buildProductItem(
+                name: p.name ?? '',
+                qty: p.quantity ?? 0,
+                price: p.price ?? 0,
+                image: p.image,
+              ),
+            ),
             const SizedBox(height: 20),
           ],
 
           // Offers Section
           if (order.offers != null && order.offers!.isNotEmpty) ...[
             _buildSectionTitle('العروض'),
-            ...order.offers!.map((p) => _buildProductItem(
-                  name: p.name ?? '',
-                  qty: p.quantity ?? 0,
-                  price: p.price ?? 0,
-                  image: p.image,
-                  isOffer: true,
-                  subProducts: p.products,
-                )),
+            ...order.offers!.map(
+              (p) => _buildProductItem(
+                name: p.name ?? '',
+                qty: p.quantity ?? 0,
+                price: p.price ?? 0,
+                image: p.image,
+                isOffer: true,
+                subProducts: p.products,
+              ),
+            ),
             const SizedBox(height: 20),
           ],
 
@@ -259,41 +275,50 @@ class SingleOrderDetailsPage extends StatelessWidget {
             child: Column(
               children: [
                 if ((order.earn ?? 0) > 0)
-                  _buildSummaryRow('نقاط / رصيد مكتسب', '${order.earn} ج.م',
-                      color: AppColors.primaryColor),
+                  _buildSummaryRow(
+                    'نقاط / رصيد مكتسب',
+                    '${order.earn} ج.م',
+                    color: AppColors.primaryColor,
+                  ),
                 if ((order.shoppingPrice ?? 0) > 0) const SizedBox(height: 10),
                 if ((order.shoppingPrice ?? 0) > 0)
                   _buildSummaryRow(
-                      'تكلفة التوصيل', '${order.shoppingPrice} ج.م'),
+                    'تكلفة التوصيل',
+                    '${order.shoppingPrice} ج.م',
+                  ),
                 const Divider(height: 20),
-                Builder(builder: (context) {
-                  double totalPrice = order.requiredMoney ?? 0;
-                  if (totalPrice == 0) {
-                    // Calculate total from products and offers
-                    if (order.products != null) {
-                      for (var p in order.products!) {
-                        totalPrice += (p.price ?? 0) * (p.quantity ?? 1);
+                Builder(
+                  builder: (context) {
+                    double totalPrice = order.requiredMoney ?? 0;
+                    if (totalPrice == 0) {
+                      // Calculate total from products and offers
+                      if (order.products != null) {
+                        for (var p in order.products!) {
+                          totalPrice += (p.price ?? 0) * (p.quantity ?? 1);
+                        }
+                      }
+                      if (order.offers != null) {
+                        for (var o in order.offers!) {
+                          totalPrice += (o.price ?? 0) * (o.quantity ?? 1);
+                        }
                       }
                     }
-                    if (order.offers != null) {
-                      for (var o in order.offers!) {
-                        totalPrice += (o.price ?? 0) * (o.quantity ?? 1);
-                      }
-                    }
-                  }
 
-                  return Column(
-                    children: [
-                      // _buildSummaryRow('اجمالي المبلغ',
-                      //     '${totalPrice.toPrecision(2)} + ${order.shoppingPrice ?? 0}',
-                      //     isTotal: true),
-                      // const Divider(height: 20),
-                      _buildSummaryRow(
-                          'المطلوب دفعه', '${(totalPrice).toPrecision(2)} ج.م',
-                          isTotal: true),
-                    ],
-                  );
-                })
+                    return Column(
+                      children: [
+                        // _buildSummaryRow('اجمالي المبلغ',
+                        //     '${totalPrice.toPrecision(2)} + ${order.shoppingPrice ?? 0}',
+                        //     isTotal: true),
+                        // const Divider(height: 20),
+                        _buildSummaryRow(
+                          'المطلوب دفعه',
+                          '${(totalPrice).toPrecision(2)} ج.م',
+                          isTotal: true,
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ],
             ),
           ),
@@ -303,22 +328,28 @@ class SingleOrderDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildSummaryRow(String title, String value,
-      {bool isTotal = false, Color? color}) {
+  Widget _buildSummaryRow(
+    String title,
+    String value, {
+    bool isTotal = false,
+    Color? color,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           title,
           style: AppThemes.textStyle_1(isTotal ? 18 : 16).copyWith(
-              fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-              color: AppColors.blackColor),
+            fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
+            color: AppColors.blackColor,
+          ),
         ),
         Text(
           value,
           style: AppThemes.textStyle_1(isTotal ? 18 : 16).copyWith(
             fontWeight: FontWeight.bold,
-            color: color ??
+            color:
+                color ??
                 (isTotal ? AppColors.primaryColor : AppColors.blackColor),
           ),
         ),
@@ -327,23 +358,37 @@ class SingleOrderDetailsPage extends StatelessWidget {
   }
 
   Widget _buildRecyclingItem(
-      String imagePath, String label, String value, String price) {
+    String imagePath,
+    String label,
+    String value,
+    String price,
+  ) {
     return Column(
       children: [
-        Image.asset(imagePath,
-            height: 40,
-            width: 40,
-            errorBuilder: (c, e, s) => const Icon(Icons.recycling,
-                size: 40, color: AppColors.primaryColor)),
+        Image.asset(
+          imagePath,
+          height: 40,
+          width: 40,
+          errorBuilder: (c, e, s) => const Icon(
+            Icons.recycling,
+            size: 40,
+            color: AppColors.primaryColor,
+          ),
+        ),
         const SizedBox(height: 5),
         Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-        Text(value,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-        Text(price,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-                color: AppColors.primaryColor)),
+        Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+        ),
+        Text(
+          price,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+            color: AppColors.primaryColor,
+          ),
+        ),
       ],
     );
   }
@@ -376,16 +421,16 @@ class SingleOrderDetailsPage extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: AppThemes.textStyle_1(14).copyWith(
-                  color: AppColors.descFontColor,
-                ),
+                style: AppThemes.textStyle_1(
+                  14,
+                ).copyWith(color: AppColors.descFontColor),
               ),
               const SizedBox(height: 4),
               Text(
                 value,
-                style: AppThemes.textStyle_1(16).copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppThemes.textStyle_1(
+                  16,
+                ).copyWith(fontWeight: FontWeight.w600),
                 maxLines: 2,
               ),
             ],
@@ -430,7 +475,8 @@ class SingleOrderDetailsPage extends StatelessWidget {
                   image: image != null && image.isNotEmpty
                       ? DecorationImage(
                           image: NetworkImage(
-                              image), // Assuming URL, or wrap with error builder
+                            image,
+                          ), // Assuming URL, or wrap with error builder
                           fit: BoxFit.cover,
                         )
                       : null,
@@ -451,16 +497,16 @@ class SingleOrderDetailsPage extends StatelessWidget {
                       name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppThemes.textStyle_1(16).copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: AppThemes.textStyle_1(
+                        16,
+                      ).copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'الكمية: $qty',
-                      style: AppThemes.textStyle_1(14).copyWith(
-                        color: AppColors.descFontColor,
-                      ),
+                      style: AppThemes.textStyle_1(
+                        14,
+                      ).copyWith(color: AppColors.descFontColor),
                     ),
                   ],
                 ),

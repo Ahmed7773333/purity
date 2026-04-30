@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'package:http/http.dart' as http;
 import 'package:purity/core/utilities/app_strings.dart';
 import 'package:purity/core/local_data/local_data.dart';
@@ -14,15 +15,20 @@ class AddAddressRemoteDataImpl implements AddAddressRemoteData {
 
   @override
   Future<bool> addAddress(int userId, String addressJson) async {
-    final body = {
-      "user_id": userId,
-      "address": addressJson,
-    };
+    final body = {"user_id": userId, "address": addressJson};
+    log(body.toString());
 
     final response = await client.post(
       Uri.https(AppStrings.baseUrl, '/purity/api/v1/auth/add_user_address.php'),
       body: json.encode(body),
     );
+    log(
+      "url: ${Uri.https(AppStrings.baseUrl, '/purity/api/v1/auth/add_user_address.php')}",
+    );
+    log("body: ${body.toString()}");
+    log("response.body: ${response.body}");
+    log("response.statusCode: ${response.statusCode}");
+    log("response.headers: ${response.headers}");
 
     if (response.statusCode == 200) {
       final jsonResponse = json.decode(response.body);

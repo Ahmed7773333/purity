@@ -17,8 +17,9 @@ class MyOrdersPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => injections.inj<GetOrdersBloc>()
-        ..add(GetAllOrdersEvent(userId: LocalData.data.userId)),
+      create: (context) =>
+          injections.inj<GetOrdersBloc>()
+            ..add(GetAllOrdersEvent(userId: LocalData.data.userId)),
       child: Scaffold(
         backgroundColor: Colors.white,
         body: StackAuthContainer(
@@ -50,10 +51,7 @@ class MyOrdersPage extends StatelessWidget {
           positionedWidget: Positioned(
             left: 20,
             top: 200,
-            child: Image.asset(
-              'assets/images/myorder-image.png',
-              width: 60,
-            ),
+            child: Image.asset('assets/images/myorder-image.png', width: 60),
           ),
           children: [
             Padding(
@@ -75,7 +73,9 @@ class MyOrdersPage extends StatelessWidget {
                                           child: Center(
                                             child: Chip(
                                               padding: EdgeInsets.symmetric(
-                                                  horizontal: 10, vertical: 5),
+                                                horizontal: 10,
+                                                vertical: 5,
+                                              ),
                                               backgroundColor: Colors.amber,
                                               label: Text('مكتمل'),
                                             ),
@@ -92,10 +92,11 @@ class MyOrdersPage extends StatelessWidget {
                                   InkWell(
                                     onTap: () {
                                       AppRoutes.jumpTo(
-                                          context,
-                                          SingleOrderDetailsPage(
-                                              orderId:
-                                                  state.orders[index].id ?? 0));
+                                        context,
+                                        SingleOrderDetailsPage(
+                                          orderId: state.orders[index].id ?? 0,
+                                        ),
+                                      );
                                     },
                                     child: Container(
                                       height: 120,
@@ -112,7 +113,7 @@ class MyOrdersPage extends StatelessWidget {
                                             MainAxisAlignment.spaceAround,
                                         children: [
                                           Text(
-                                            'رقم الطلب : ${state.orders[index].id}',
+                                            'رقم الطلب : ${state.orders[index].orderNum}',
                                             style: AppThemes.textStyle_22,
                                           ),
                                           Text(

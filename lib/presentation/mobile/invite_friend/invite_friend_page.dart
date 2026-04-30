@@ -30,8 +30,9 @@ class InviteFriendPage extends StatefulWidget {
 class _InviteFriendPageState extends State<InviteFriendPage> {
   @override
   void initState() {
-    BlocProvider.of<GetDataBloc>(context)
-        .add(GetAllDataEvent(token: LocalData.data.getUserToken));
+    BlocProvider.of<GetDataBloc>(
+      context,
+    ).add(GetAllDataEvent(token: LocalData.data.getUserToken));
     super.initState();
   }
 
@@ -85,43 +86,37 @@ class _InviteFriendPageState extends State<InviteFriendPage> {
                         height: 55,
                         width: 55,
                         decoration: const BoxDecoration(
-                            image: DecorationImage(
-                          image: AssetImage(
-                            "assets/images/triangle.png",
+                          image: DecorationImage(
+                            image: AssetImage("assets/images/triangle.png"),
+                            fit: BoxFit.cover,
                           ),
-                          fit: BoxFit.cover,
-                        )),
+                        ),
                       ),
-                    )
+                    ),
                   ],
                 ),
-                const SizedBox(
-                  height: 20,
-                ),
+                const SizedBox(height: 20),
                 state is ReplacingPointsState
-                    ? LoadingWidget(
-                        isSmall: true,
-                      )
+                    ? LoadingWidget(isSmall: true)
                     : LocalData.data.getUser.inviteNum > 0 && !isClick
-                        ? PrimaryButton(
-                            text: "لف العجلة",
-                            onPressed: () {
-                              isClick = true;
-                              BlocProvider.of<ReplacePointsBloc>(context).add(
-                                  ReplaceAllPointsEvent(
-                                      userId: LocalData.data.userId,
-                                      type: wheel[LocalData.data.getUser.cRoll]
-                                          ["type"],
-                                      value: double.parse(
-                                          wheel[LocalData.data.getUser.cRoll]
-                                              ["value"])));
-                            },
-                          )
-                        : SizedBox(),
+                    ? PrimaryButton(
+                        text: "لف العجلة",
+                        onPressed: () {
+                          isClick = true;
+                          BlocProvider.of<ReplacePointsBloc>(context).add(
+                            ReplaceAllPointsEvent(
+                              userId: LocalData.data.userId,
+                              type: wheel[LocalData.data.getUser.cRoll]["type"],
+                              value: double.parse(
+                                wheel[LocalData.data.getUser.cRoll]["value"],
+                              ),
+                            ),
+                          );
+                        },
+                      )
+                    : SizedBox(),
                 if (!isClick)
-                  InviteCode(
-                    code: LocalData.data.getUser.inviteCode,
-                  )
+                  InviteCode(code: LocalData.data.getUser.inviteCode),
 
                 // ListView.builder(
                 //   physics: const NeverScrollableScrollPhysics(),
@@ -207,9 +202,7 @@ class _InviteFriendPageState extends State<InviteFriendPage> {
 }
 
 class WheelWidget extends StatefulWidget {
-  const WheelWidget({
-    Key? key,
-  }) : super(key: key);
+  const WheelWidget({Key? key}) : super(key: key);
 
   @override
   State<WheelWidget> createState() => _WheelWidgetState();
@@ -218,8 +211,9 @@ class WheelWidget extends StatefulWidget {
 class _WheelWidgetState extends State<WheelWidget> {
   @override
   void initState() {
-    BlocProvider.of<GetWheelProductsBloc>(context)
-        .add(const GetWheelProducts());
+    BlocProvider.of<GetWheelProductsBloc>(
+      context,
+    ).add(const GetWheelProducts());
 
     super.initState();
   }
@@ -237,8 +231,8 @@ class _WheelWidgetState extends State<WheelWidget> {
 
             if (wheel[cRoll]["type"] == "product") {
               image = BlocProvider.of<GetWheelProductsBloc>(context)
-                  .wheelProducts![
-                      int.parse(wheel[cRoll]["value"].toString()) - 1]
+                  .wheelProducts![int.parse(wheel[cRoll]["value"].toString()) -
+                      1]
                   .image;
             } else {
               image = "https://cdn-icons-png.flaticon.com/512/5303/5303805.png";
@@ -259,14 +253,11 @@ class _WheelWidgetState extends State<WheelWidget> {
                         onPressed: () {
                           Navigator.pop(context);
                         },
-                      )
+                      ),
                     ],
                     actionsAlignment: MainAxisAlignment.center,
                     titlePadding: const EdgeInsets.all(0),
-                    title: Image.network(
-                      image,
-                      height: 150,
-                    ),
+                    title: Image.network(image, height: 150),
                     content: Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: Text(
@@ -286,9 +277,10 @@ class _WheelWidgetState extends State<WheelWidget> {
           }
         }
         return AnimatedRotation(
-            duration: const Duration(seconds: 4),
-            turns: angel,
-            child: Image.asset("assets/images/wheel.png"));
+          duration: const Duration(seconds: 4),
+          turns: angel,
+          child: Image.asset("assets/images/wheel.png"),
+        );
       },
     );
   }
@@ -296,63 +288,63 @@ class _WheelWidgetState extends State<WheelWidget> {
 
 List wheel = [
   {
-    "message": "مبرووك لقد ربحت 50 جنيه تم اضافتها الي المحفظة",
-    "value": "50",
-    "index": 0.19,
-    "type": "money"
+    "message": "مبرووك لقد ربحت منتج مجاني تم اضافته في السلة",
+    "value": "1",
+    "index": 0.06,
+    "type": "product",
   },
   {
     "message": "مبرووك لقد ربحت منتج مجاني تم اضافته في السلة",
     "value": "1",
     "index": 0.06,
-    "type": "product"
+    "type": "product",
   },
   {
     "message": "مبرووك لقد ربحت منتج مجاني تم اضافته في السلة",
     "value": "2",
     "index": 0.31,
-    "type": "product"
-  },
-  {
-    "message": "مبرووك لقد ربحت 5 جنيه تم اضافتها الي المحفظة",
-    "value": "5",
-    "index": 0.68,
-    "type": "money"
+    "type": "product",
   },
   {
     "message": "مبرووك لقد ربحت منتج مجاني تم اضافته في السلة",
     "value": "3",
     "index": 0.56,
-    "type": "product"
+    "type": "product",
+  },
+  {
+    "message": "مبرووك لقد ربحت منتج مجاني تم اضافته في السلة",
+    "value": "3",
+    "index": 0.56,
+    "type": "product",
   },
   {
     "message": "مبرووك لقد ربحت منتج مجاني تم اضافته في السلة",
     "value": "4",
     "index": 0.8,
-    "type": "product"
-  },
-  {
-    "message": "مبرووك لقد ربحت 20 جنيه تم اضافتها الي المحفظة",
-    "value": "20",
-    "index": 0.43,
-    "type": "money"
+    "type": "product",
   },
   {
     "message": "مبرووك لقد ربحت منتج مجاني تم اضافته في السلة",
     "value": "2",
     "index": 0.31,
-    "type": "product"
+    "type": "product",
+  },
+  {
+    "message": "مبرووك لقد ربحت منتج مجاني تم اضافته في السلة",
+    "value": "2",
+    "index": 0.31,
+    "type": "product",
   },
   {
     "message": "مبرووك لقد ربحت منتج مجاني تم اضافته في السلة",
     "value": "4",
     "index": 0.8,
-    "type": "product"
+    "type": "product",
   },
   {
-    "message": "مبرووك لقد ربحت 10 جنيه تم اضافتها الي المحفظة",
-    "value": "10",
-    "index": 0.94,
-    "type": "money"
+    "message": "مبرووك لقد ربحت منتج مجاني تم اضافته في السلة",
+    "value": "4",
+    "index": 0.8,
+    "type": "product",
   },
 ];

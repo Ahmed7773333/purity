@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "253894212068",
-    "project_id": "purity-f8917",
-    "storage_bucket": "purity-f8917.appspot.com"
+    "project_number": "13855512182",
+    "project_id": "purity-c38e5",
+    "storage_bucket": "purity-c38e5.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:253894212068:android:481ddd3169f82a45bf2ff1",
+        "mobilesdk_app_id": "1:13855512182:android:d585863e217bc471f97157",
         "android_client_info": {
           "package_name": "com.purityco.purity"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDFi08tsLY6lWKAvTd3LvCCBD4kZdUT1v8"
+          "current_key": "AIzaSyAlME3JxAyW_RDt_Wp-8HRp50gT8k0kFLw"
         }
       ],
       "services": {

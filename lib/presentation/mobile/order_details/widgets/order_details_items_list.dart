@@ -27,9 +27,7 @@ void _showOrderConfirmationDialog(
     barrierDismissible: false,
     builder: (BuildContext dialogContext) {
       return Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -37,8 +35,10 @@ void _showOrderConfirmationDialog(
             children: [
               // Title
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.primaryColor,
                   borderRadius: BorderRadius.circular(20),
@@ -57,10 +57,7 @@ void _showOrderConfirmationDialog(
               RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontSize: 16,
-                  ),
+                  style: const TextStyle(color: Colors.black, fontSize: 16),
                   children: [
                     const TextSpan(text: 'كمية الزيت اللتي سنقوم بتحصيلها هي '),
                     TextSpan(
@@ -151,7 +148,9 @@ void _showOrderConfirmationDialog(
                       child: const Text(
                         'تأكيد الطلب',
                         style: TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.bold),
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
@@ -160,8 +159,9 @@ void _showOrderConfirmationDialog(
                     child: ElevatedButton(
                       onPressed: () {
                         Navigator.of(dialogContext).pop();
-                        Navigator.of(context)
-                            .popUntil((route) => route.isFirst);
+                        Navigator.of(
+                          context,
+                        ).popUntil((route) => route.isFirst);
                         HomeLayoutState.current?.changeTab(3);
                       },
                       style: ElevatedButton.styleFrom(
@@ -175,7 +175,9 @@ void _showOrderConfirmationDialog(
                       child: const Text(
                         'تعديل الكمية',
                         style: TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.bold),
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
@@ -215,129 +217,129 @@ class OrderDetailsItemsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<GetCartProductsBloc, GetCartProductsState>(
-        builder: (context, state) {
-      return BlocBuilder<GetExchangesBloc, GetExchangesState>(
-        builder: (context, estate) {
-          if (state is LoadedCartProductsState &&
-              estate is LoadedExchangesState) {
-            if (state.totalPackagesNum + state.totalProductsNum > 0) {
-              double notDoneExchangesPrice = 0;
-              int notDoneExchangesNum = 0;
-              for (var exchange in estate.exchanges) {
-                if (exchange.done == 0) {
-                  notDoneExchangesPrice += exchange.price;
-                  notDoneExchangesNum += exchange.quantity;
+      builder: (context, state) {
+        return BlocBuilder<GetExchangesBloc, GetExchangesState>(
+          builder: (context, estate) {
+            if (state is LoadedCartProductsState &&
+                estate is LoadedExchangesState) {
+              if (state.totalPackagesNum + state.totalProductsNum > 0) {
+                double notDoneExchangesPrice = 0;
+                int notDoneExchangesNum = 0;
+                for (var exchange in estate.exchanges) {
+                  if (exchange.done == 0) {
+                    notDoneExchangesPrice += exchange.price;
+                    notDoneExchangesNum += exchange.quantity;
+                  }
                 }
-              }
-              double totalPrice =
-                  state.totalProductsPrice + state.totalPackagesPrice;
+                double totalPrice =
+                    state.totalProductsPrice + state.totalPackagesPrice;
 
-              final actualShippingPrice = shippingPrice;
+                final actualShippingPrice = shippingPrice;
 
-              double remainPrice =
-                  (totalPrice + actualShippingPrice) - notDoneExchangesPrice;
-              if (remainPrice < 0) {
-                remainPrice = 0;
+                double remainPrice =
+                    (totalPrice + actualShippingPrice) - notDoneExchangesPrice;
+                if (remainPrice < 0) {
+                  remainPrice = 0 + actualShippingPrice;
+                }
+                return Column(
+                  children: [
+                    OrderAddressItem(address: address),
+                    OrderDetailsItem(
+                      title: AppStrings.products,
+                      itemsPrice: state.totalProductsPrice.toPrecision(2),
+                      itemsNum: state.totalProductsNum,
+                    ),
+                    OrderDetailsItem(
+                      title: AppStrings.packages,
+                      itemsPrice: state.totalPackagesPrice.toPrecision(2),
+                      itemsNum: state.totalPackagesNum,
+                    ),
+                    OrderDetailsItem(
+                      title: AppStrings.oilQuantity,
+                      itemsPrice: notDoneExchangesPrice.toPrecision(2),
+                      itemsNum: notDoneExchangesNum,
+                      isOil: true,
+                    ),
+                    TotalPriceItem(
+                      totalPrice: totalPrice.toPrecision(2),
+                      remainPrice: remainPrice.toPrecision(2),
+                      oilPrice: notDoneExchangesPrice.toPrecision(2),
+                      shippingPrice: actualShippingPrice,
+                    ),
+                    const SizedBox(height: 20),
+                    BlocConsumer<AddOrderBloc, AddOrderState>(
+                      listener: (context, addState) {
+                        if (addState is LoadedAddOrderState) {
+                          showSnackbar(context, 'تم إرسال الطلب بنجاح', true);
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            AppRoutes.jumpTo(
+                              context,
+                              OrderDonePage(orderNum: addState.orderNum),
+                            );
+                          });
+                        } else if (addState is ErrorAddOrderState) {
+                          showSnackbar(context, addState.message, false);
+                        }
+                      },
+                      builder: (context, addState) {
+                        if (addState is LoadingAddOrderState) {
+                          return const LoadingWidget(isSmall: true);
+                        }
+                        return PrimaryButton(
+                          text: AppStrings.orderConfirm,
+                          onPressed: () {
+                            _showOrderConfirmationDialog(
+                              context,
+                              notDoneExchangesNum,
+                              () {
+                                BlocProvider.of<AddOrderBloc>(context).add(
+                                  MakeOrderEvent(
+                                    userId: LocalData.data.userId,
+                                    address: address.isEmpty
+                                        ? location
+                                        : address,
+                                    city: city,
+                                    location: location.isEmpty
+                                        ? "no location"
+                                        : location,
+                                    arriveTime: date,
+                                    phone: phone.length < 10 ? null : phone,
+                                    oil: notDoneExchangesNum.toInt(),
+                                    earn: notDoneExchangesPrice,
+                                    shippingPrice: actualShippingPrice,
+                                    zoneId: zoneId,
+                                    areaId: areaId,
+                                    requiredUserMoney: remainPrice,
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 30),
+                  ],
+                );
               }
-              return Column(
-                children: [
-                  OrderAddressItem(address: address),
-                  OrderDetailsItem(
-                    title: AppStrings.products,
-                    itemsPrice: state.totalProductsPrice.toPrecision(2),
-                    itemsNum: state.totalProductsNum,
-                  ),
-                  OrderDetailsItem(
-                    title: AppStrings.packages,
-                    itemsPrice: state.totalPackagesPrice.toPrecision(2),
-                    itemsNum: state.totalPackagesNum,
-                  ),
-                  OrderDetailsItem(
-                    title: AppStrings.oilQuantity,
-                    itemsPrice: notDoneExchangesPrice.toPrecision(2),
-                    itemsNum: notDoneExchangesNum,
-                    isOil: true,
-                  ),
-                  TotalPriceItem(
-                    totalPrice: totalPrice.toPrecision(2),
-                    remainPrice: remainPrice.toPrecision(2),
-                    oilPrice: notDoneExchangesPrice.toPrecision(2),
-                    shippingPrice: actualShippingPrice,
-                  ),
-                  const SizedBox(height: 20),
-                  BlocConsumer<AddOrderBloc, AddOrderState>(
-                    listener: (context, addState) {
-                      if (addState is LoadedAddOrderState) {
-                        showSnackbar(context, 'تم إرسال الطلب بنجاح', true);
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          AppRoutes.jumpTo(
-                            context,
-                            OrderDonePage(orderNum: addState.orderNum),
-                          );
-                        });
-                      } else if (addState is ErrorAddOrderState) {
-                        showSnackbar(context, addState.message, false);
-                      }
-                    },
-                    builder: (context, addState) {
-                      if (addState is LoadingAddOrderState) {
-                        return const LoadingWidget(isSmall: true);
-                      }
-                      return PrimaryButton(
-                        text: AppStrings.orderConfirm,
-                        onPressed: () {
-                          _showOrderConfirmationDialog(
-                            context,
-                            notDoneExchangesNum,
-                            () {
-                              BlocProvider.of<AddOrderBloc>(context)
-                                  .add(MakeOrderEvent(
-                                userId: LocalData.data.userId,
-                                address: address.isEmpty ? location : address,
-                                city: city,
-                                location:
-                                    location.isEmpty ? "no location" : location,
-                                arriveTime: date,
-                                phone: phone.length < 10 ? null : phone,
-                                oil: notDoneExchangesNum.toInt(),
-                                earn: notDoneExchangesPrice,
-                                shippingPrice: actualShippingPrice,
-                                zoneId: zoneId,
-                                areaId: areaId,
-                                requiredUserMoney: remainPrice,
-                              ));
-                            },
-                          );
-                        },
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 30),
-                ],
-              );
+            } else if (state is LoadingCartProductsState) {
+              return const LoadingWidget();
             }
-          } else if (state is LoadingCartProductsState) {
-            return const LoadingWidget();
-          }
-          return const OrderDetailsEmpty();
-        },
-      );
-    });
+            return const OrderDetailsEmpty();
+          },
+        );
+      },
+    );
   }
 }
 
 class OrderDetailsEmpty extends StatelessWidget {
-  const OrderDetailsEmpty({
-    Key? key,
-  }) : super(key: key);
+  const OrderDetailsEmpty({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 30,
-        vertical: 50,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 50),
       child: Column(
         children: [
           Text(

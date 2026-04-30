@@ -17,14 +17,13 @@ import 'package:purity/presentation/mobile/splash/splash_page.dart';
 import 'package:purity/core/widgets/mobile/showcaseview.dart';
 
 import 'core/helper/functions/set_visitor.dart';
+import 'firebase_options.dart';
 
-Future<void> firebaseMessagingBackgroundHandler(
-  RemoteMessage message,
-) async {}
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await LocalData.data.init();
   if (LocalData.data.userJson != AppStrings.nullValue) {
     developer.log("User Data: ${LocalData.data.userJson}");
@@ -32,14 +31,8 @@ void main() async {
     developer.log("No user data found");
   }
   await injections.injectionsInit();
+
   final FirebaseMessaging fcm = FirebaseMessaging.instance;
-  String? token = await fcm.getToken(
-    vapidKey: "BGpdLRs......",
-  );
-  if (token != null) {
-    LocalData.data.cacheDeviceToken(token);
-    developer.log("Device Token Fetched & Cached: $token");
-  }
   await fcm.requestPermission(
     alert: true,
     announcement: false,
@@ -49,6 +42,15 @@ void main() async {
     provisional: false,
     sound: true,
   );
+  try {
+    String? token = await fcm.getToken();
+    if (token != null) {
+      LocalData.data.cacheDeviceToken(token);
+      developer.log("Device Token Fetched & Cached: $token");
+    }
+  } catch (e) {
+    developer.log("Error Fetching Device Token: $e");
+  }
 
   FirebaseMessaging.onMessage.listen((event) {});
   // when click on notification to open app
@@ -77,12 +79,14 @@ class _MyAppState extends State<MyApp> {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (context) => injections.inj<GetCartProductsBloc>()
-            ..add(GetAllCartProductsEvent(userId: LocalData.data.userId)),
+          create: (context) =>
+              injections.inj<GetCartProductsBloc>()
+                ..add(GetAllCartProductsEvent(userId: LocalData.data.userId)),
         ),
         BlocProvider(create: (context) => injections.inj<GetDataBloc>()),
         BlocProvider(
-            create: (context) => injections.inj<GetWheelProductsBloc>()),
+          create: (context) => injections.inj<GetWheelProductsBloc>(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -95,11 +99,8 @@ class _MyAppState extends State<MyApp> {
         supportedLocales: const [Locale('ar', '')],
         title: 'Purity',
         theme: AppThemes.theme,
-        builder: (context, child) => ShowCaseWidget(
-          builder: Builder(
-            builder: (context) => child!,
-          ),
-        ),
+        builder: (context, child) =>
+            ShowCaseWidget(builder: Builder(builder: (context) => child!)),
         home: const SplashPage(),
       ),
     );

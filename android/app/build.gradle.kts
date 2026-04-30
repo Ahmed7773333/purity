@@ -1,12 +1,24 @@
 import java.util.Properties
 import java.io.FileInputStream
 
+// 1. Plugins Block (CRITICAL: This must be at the very top)
+plugins {
+    id("com.android.application")
+    // START: FlutterFire Configuration
+    id("com.google.gms.google-services")
+    // END: FlutterFire Configuration
+    id("kotlin-android")
+    id("dev.flutter.flutter-gradle-plugin")
+}
+
+// 2. Loading Properties
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+// 3. Android Configuration
 android {
     namespace = "com.purityco.purity"
     compileSdk = flutter.compileSdkVersion
@@ -44,13 +56,18 @@ android {
             // Apply the release signing configuration
             signingConfig = signingConfigs.getByName("release")
             
-            // Optional: Standard release optimizations
             isMinifyEnabled = false
             isShrinkResources = false
         }
     }
 }
+
+// 4. Flutter Block
+flutter {
+    source = "../.."
+}
+
+// 5. Dependencies
 dependencies {
-    // MultiDex dependency
     implementation("androidx.multidex:multidex:2.0.1")
 }

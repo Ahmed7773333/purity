@@ -73,7 +73,8 @@ class AddOrderRemoteDataImpl extends AddOrderRemoteData {
       if (response.body.trim().startsWith('{')) {
         var orderNum = json.decode(response.body)["order_num"];
         if (orderNum != null) {
-          return int.parse(orderNum.toString().substring(3)) + 2;
+          // return int.parse(orderNum.toString().substring(3)) + 2;
+          return int.parse(orderNum.toString());
         } else {
           throw ServerException();
         }
